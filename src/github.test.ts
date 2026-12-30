@@ -53,6 +53,7 @@ describe('github', () => {
 			);
 
 			const repo = await resolvePackageRepo('some-pkg');
+
 			expect(repo).toBe('user/repo');
 		});
 
@@ -65,6 +66,7 @@ describe('github', () => {
 			);
 
 			const repo = await resolvePackageRepo('some-pkg');
+
 			expect(repo).toBe('user/repo');
 		});
 
@@ -77,22 +79,26 @@ describe('github', () => {
 			);
 
 			const repo = await resolvePackageRepo('some-pkg');
+
 			expect(repo).toBeNull();
 		});
 
 		it('should resolve repo from repoInput string', async () => {
 			const repo = await resolvePackageRepo('some-pkg', process.cwd(), 'user/repo');
+
 			expect(repo).toBe('user/repo');
 		});
 
 		it('should resolve repo from repoInput object', async () => {
 			const repo = await resolvePackageRepo('some-pkg', process.cwd(), {url: 'https://github.com/user/repo'});
+
 			expect(repo).toBe('user/repo');
 		});
 
 		it('should return null if package.json not found', async () => {
 			vi.mocked(existsSync).mockReturnValue(false);
 			const repo = await resolvePackageRepo('some-pkg');
+
 			expect(repo).toBeNull();
 		});
 
@@ -100,6 +106,7 @@ describe('github', () => {
 			vi.mocked(existsSync).mockReturnValue(true);
 			vi.mocked(readFile).mockResolvedValue(JSON.stringify({}));
 			const repo = await resolvePackageRepo('some-pkg');
+
 			expect(repo).toBeNull();
 		});
 
@@ -107,6 +114,7 @@ describe('github', () => {
 			vi.mocked(existsSync).mockReturnValue(true);
 			vi.mocked(readFile).mockResolvedValue(JSON.stringify({repository: {}}));
 			const repo = await resolvePackageRepo('some-pkg');
+
 			expect(repo).toBeNull();
 		});
 
@@ -115,6 +123,7 @@ describe('github', () => {
 			vi.mocked(readFile).mockRejectedValue(new Error('Read error'));
 
 			const repo = await resolvePackageRepo('some-pkg');
+
 			expect(repo).toBeNull();
 		});
 	});
@@ -130,6 +139,7 @@ describe('github', () => {
 			fetchMock.mockResolvedValue(jsonResponse(mockMetadata));
 
 			const metadata = await fetchGitHubMetadata('user/repo');
+
 			expect(metadata).toStrictEqual(mockMetadata);
 			expect(fetchMock).toHaveBeenCalledWith('https://api.github.com/repos/user/repo', expect.any(Object));
 		});
@@ -137,6 +147,7 @@ describe('github', () => {
 		it('should return null on fetch error', async () => {
 			fetchMock.mockResolvedValue(new Response('', {status: 500}));
 			const metadata = await fetchGitHubMetadata('user/repo');
+
 			expect(metadata).toBeNull();
 		});
 
@@ -144,18 +155,22 @@ describe('github', () => {
 			fetchMock.mockResolvedValue(jsonResponse({stargazers_count: 0, open_issues_count: 0, pushed_at: ''}));
 
 			await fetchGitHubMetadata('user/repo', 'my-token');
+
 			expect(fetchMock).toHaveBeenCalledWith(expect.any(String), expect.any(Object));
+
 			const [firstCall] = fetchMock.mock.calls;
 			if (!firstCall) {
 				throw new Error('fetch should be called');
 			}
 			const [, options] = firstCall;
+
 			expect(options).toMatchObject({headers: {Authorization: 'token my-token'}});
 		});
 
 		it('should handle fetchGitHubMetadata errors', async () => {
 			fetchMock.mockRejectedValue(new Error('Network error'));
 			const metadata = await fetchGitHubMetadata('user/repo');
+
 			expect(metadata).toBeNull();
 		});
 	});
@@ -166,6 +181,7 @@ describe('github', () => {
 			fetchMock.mockResolvedValueOnce(textResponse('# v1.0.0\nInitial release')); // CHANGELOG
 
 			const changelog = await fetchChangelog('user/repo');
+
 			expect(changelog).toMatchObject({found: true});
 			expect(changelog.url).toBe('https://github.com/user/repo/blob/main/CHANGELOG');
 			expect(changelog.latestEntry).toContain('v1.0.0');
@@ -175,12 +191,15 @@ describe('github', () => {
 			fetchMock.mockResolvedValue(new Response('', {status: 404}));
 
 			await fetchChangelog('user/repo', 'my-token');
+
 			expect(fetchMock).toHaveBeenCalledWith(expect.any(String), expect.any(Object));
+
 			const [firstCall] = fetchMock.mock.calls;
 			if (!firstCall) {
 				throw new Error('fetch should be called');
 			}
 			const [, options] = firstCall;
+
 			expect(options).toMatchObject({headers: {Authorization: 'token my-token'}});
 		});
 
@@ -206,6 +225,7 @@ describe('github', () => {
 			});
 
 			const changelog = await fetchChangelog('user/repo');
+
 			expect(changelog).toMatchObject({found: true});
 			expect(changelog.url).toBe('https://github.com/user/repo/releases/latest');
 			expect(changelog.latestEntry).toBe('Release notes');
@@ -215,6 +235,7 @@ describe('github', () => {
 			fetchMock.mockRejectedValue(new Error('Network error'));
 
 			const changelog = await fetchChangelog('user/repo');
+
 			expect(changelog).toMatchObject({found: false});
 		});
 
@@ -225,6 +246,7 @@ describe('github', () => {
 			fetchMock.mockRejectedValue(new Error('API error'));
 
 			const changelog = await fetchChangelog('user/repo');
+
 			expect(changelog).toMatchObject({found: false});
 		});
 
@@ -232,6 +254,7 @@ describe('github', () => {
 			fetchMock.mockResolvedValueOnce(textResponse('# v1.1.0\nUpdate 1.1\n# v1.0.0\nUpdate 1.0'));
 
 			const changelog = await fetchChangelog('user/repo');
+
 			expect(changelog).toMatchObject({found: true});
 			expect(changelog.latestEntry).toBe('# v1.1.0\nUpdate 1.1');
 		});
@@ -241,6 +264,7 @@ describe('github', () => {
 			fetchMock.mockResolvedValue(new Response('', {status: 404}));
 
 			const changelog = await fetchChangelog('user/repo');
+
 			expect(changelog).toMatchObject({found: false});
 			expect(changelog.url).toBeNull();
 		});

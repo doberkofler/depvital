@@ -72,7 +72,7 @@ depvital --no-progress
 - `npm run build`: Builds the project for production.
 - `npm run lint`: Lints and formats the codebase.
 - `npm run test`: Runs the test suite.
-- `npm run ci`: Full CI pipeline.
+- `npm run verify`: Run lint, build, and all tests.
 
 ## Tooling
 

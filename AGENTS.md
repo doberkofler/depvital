@@ -2,7 +2,7 @@
 
 Build/Lint/Test:
 
-- `npm run ci`: Runs lint, build, and all tests.
+- `npm run verify`: Runs lint, build, and all tests.
 - `npm run dev`: Starts the development server.
 - `npm run test`: Runs unit tests using Vitest.
 - `npx vitest <file>`: Runs a specific test file.

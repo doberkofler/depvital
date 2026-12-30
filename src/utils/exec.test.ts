@@ -18,6 +18,7 @@ describe('exec', () => {
 		vi.mocked(execSync).mockReturnValue('hello');
 
 		const result = await runCommand('ls');
+
 		expect(result.stdout).toBe('hello');
 		expect(result.exitCode).toBe(0);
 	});
@@ -28,6 +29,7 @@ describe('exec', () => {
 		});
 
 		const result = await runCommand('nonexistent');
+
 		expect(result.exitCode).toBe(127);
 		expect(result.stdout).toBe('partially done');
 		expect(result.stderr).toBe('not found');
@@ -39,6 +41,7 @@ describe('exec', () => {
 		});
 
 		const result = await runCommand('fail');
+
 		expect(result.exitCode).toBe(1);
 	});
 
@@ -46,6 +49,7 @@ describe('exec', () => {
 		vi.mocked(execSync).mockReturnValue('');
 
 		const result = await runCommand('empty');
+
 		expect(result.stdout).toBe('');
 		expect(result.stderr).toBe('');
 		expect(result.exitCode).toBe(0);
@@ -55,6 +59,7 @@ describe('exec', () => {
 		vi.mocked(execSync).mockReturnValue('a'.repeat(200));
 
 		const result = await runCommand('long');
+
 		expect(result.stdout).toHaveLength(200);
 	});
 
@@ -64,6 +69,7 @@ describe('exec', () => {
 		});
 
 		const result = await runCommand('long-err');
+
 		expect(result.stderr).toHaveLength(200);
 	});
 });

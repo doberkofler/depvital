@@ -20,26 +20,31 @@ describe('util', () => {
 
 		it('returns just now for releases within the last hour', () => {
 			const thirtyMinutesAgo = new Date(fixedNow.getTime() - 30 * 60 * 1000).toISOString();
+
 			expect(formatHumanAge(thirtyMinutesAgo)).toBe('just now');
 		});
 
 		it('returns hours for releases within the last day', () => {
 			const sixHoursAgo = new Date(fixedNow.getTime() - 6 * 60 * 60 * 1000).toISOString();
+
 			expect(formatHumanAge(sixHoursAgo)).toBe('6h');
 		});
 
 		it('returns days for releases within the last month', () => {
 			const tenDaysAgo = new Date(fixedNow.getTime() - 10 * 24 * 60 * 60 * 1000).toISOString();
+
 			expect(formatHumanAge(tenDaysAgo)).toBe('10d');
 		});
 
 		it('returns months for releases under a year old', () => {
 			const ninetyDaysAgo = new Date(fixedNow.getTime() - 90 * 24 * 60 * 60 * 1000).toISOString();
+
 			expect(formatHumanAge(ninetyDaysAgo)).toBe('3m');
 		});
 
 		it('returns years for releases a year or older', () => {
 			const fourHundredDaysAgo = new Date(fixedNow.getTime() - 400 * 24 * 60 * 60 * 1000).toISOString();
+
 			expect(formatHumanAge(fourHundredDaysAgo)).toBe('1y');
 		});
 	});

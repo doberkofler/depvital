@@ -80,6 +80,7 @@ describe('analyzer', () => {
 		if (!res1) {
 			throw new Error('pkg1 result should exist');
 		}
+
 		expect(res1).toMatchObject({outdated: true});
 		expect(res1.latest).toBe('2.0.0');
 		expect(res1.githubUrl).toBe('https://github.com/user/repo');
@@ -89,6 +90,7 @@ describe('analyzer', () => {
 		if (!res2) {
 			throw new Error('pkg2 result should exist');
 		}
+
 		expect(res2.vulnerabilities).toHaveLength(1);
 		expect(res2).toMatchObject({outdated: false});
 		expect(res2.githubUrl).toBe('https://github.com/user/repo');
@@ -145,6 +147,7 @@ describe('analyzer', () => {
 		};
 
 		const {results} = await analyze(config);
+
 		expect(results).toHaveLength(1);
 		expect(loadSpy).toHaveBeenCalledWith();
 		expect(getSpy).toHaveBeenCalledWith('pkg1@1.0.0');
@@ -154,6 +157,7 @@ describe('analyzer', () => {
 		if (!firstResult) {
 			throw new Error('result should exist');
 		}
+
 		expect(firstResult.maintenance.daysSinceLastRelease).toBeGreaterThanOrEqual(10);
 	});
 
@@ -180,11 +184,14 @@ describe('analyzer', () => {
 		};
 
 		const {results} = await analyze(config);
+
 		expect(results).toHaveLength(1);
+
 		const [firstResult] = results;
 		if (!firstResult) {
 			throw new Error('result should exist');
 		}
+
 		expect(firstResult.latest).toBe('1.1.0');
 		expect(firstResult).toMatchObject({outdated: true});
 		expect(firstResult.daysSinceLatestRelease).not.toBeNull();
@@ -229,11 +236,14 @@ describe('analyzer', () => {
 		};
 
 		const {results, stats} = await analyze(config);
+
 		expect(results).toHaveLength(1);
+
 		const [firstResult] = results;
 		if (!firstResult) {
 			throw new Error('result should exist');
 		}
+
 		expect(firstResult.current).toBe('2.0.0');
 		expect(stats.cacheHits).toBe(0);
 		expect(stats.cacheMisses).toBe(1);
@@ -288,22 +298,27 @@ describe('analyzer', () => {
 		};
 
 		const {results, stats} = await analyze(config);
+
 		expect(results).toHaveLength(1);
 		expect(stats.cacheHits).toBe(1);
+
 		const [firstResult] = results;
 		if (!firstResult) {
 			throw new Error('result should exist');
 		}
+
 		expect(firstResult).toMatchObject({outdated: true});
 		expect(firstResult.latest).toBe('1.1.0');
 		expect(firstResult.latestReleaseDate).toBe('2026-01-01T00:00:00.000Z');
 		expect(firstResult.daysSinceLatestRelease).not.toBeNull();
 		expect(pm.getPackageInfo).toHaveBeenCalledWith('npm', 'pkg1');
 		expect(firstResult.vulnerabilities).toHaveLength(1);
+
 		const [firstVulnerability] = firstResult.vulnerabilities;
 		if (!firstVulnerability) {
 			throw new Error('vulnerability should exist');
 		}
+
 		expect(firstVulnerability.severity).toBe('critical');
 	});
 
@@ -336,6 +351,7 @@ describe('analyzer', () => {
 		};
 
 		await analyze(config);
+
 		expect(setSpy).toHaveBeenCalledWith(expect.any(String), expect.any(Object));
 		expect(saveSpy).toHaveBeenCalledWith();
 	});
@@ -361,6 +377,7 @@ describe('analyzer', () => {
 		};
 
 		await analyze(config);
+
 		expect(purgeSpy).toHaveBeenCalledWith();
 		expect(loadSpy).not.toHaveBeenCalled();
 	});
@@ -387,6 +404,7 @@ describe('analyzer', () => {
 		};
 
 		await analyze(config, onProgress);
+
 		expect(onProgress).toHaveBeenCalledTimes(3);
 	});
 
@@ -402,6 +420,7 @@ describe('analyzer', () => {
 
 		const config: Config = {json: false, debug: false, maxAge: 180, cachePurge: false, command: 'check', minReleaseAge: 3};
 		const {githubRateLimitHit} = await analyze(config);
+
 		expect({githubRateLimitHit}).toMatchObject({githubRateLimitHit: true});
 	});
 });

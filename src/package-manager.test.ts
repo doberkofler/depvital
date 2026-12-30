@@ -15,18 +15,21 @@ describe('package-manager', () => {
 		it('should detect pnpm', () => {
 			vi.mocked(existsSync).mockImplementation((path) => String(path).endsWith('pnpm-lock.yaml'));
 			const pm = detectPackageManager();
+
 			expect(pm).toBe('pnpm');
 		});
 
 		it('should detect yarn', () => {
 			vi.mocked(existsSync).mockImplementation((path) => String(path).endsWith('yarn.lock'));
 			const pm = detectPackageManager();
+
 			expect(pm).toBe('yarn');
 		});
 
 		it('should fallback to npm', () => {
 			vi.mocked(existsSync).mockReturnValue(false);
 			const pm = detectPackageManager();
+
 			expect(pm).toBe('npm');
 		});
 	});
@@ -46,6 +49,7 @@ describe('package-manager', () => {
 			});
 
 			const deps = await getDependencies('npm');
+
 			expect(deps).toHaveLength(1);
 			expect(deps[0]).toStrictEqual({
 				name: 'pkg1',
@@ -71,6 +75,7 @@ describe('package-manager', () => {
 			});
 
 			const deps = await getDependencies('npm');
+
 			expect(deps).toHaveLength(1);
 			expect(deps[0]).toMatchObject({name: 'pkg1', current: '1.0.0'});
 			expect(deps.find((d) => d.name === 'extraneousPkg')).toBeUndefined();
@@ -91,6 +96,7 @@ describe('package-manager', () => {
 			});
 
 			const deps = await getDependencies('npm');
+
 			expect(deps).toHaveLength(1);
 			expect(deps[0]).toMatchObject({name: 'pkg1', current: '1.0.0'});
 		});
@@ -111,11 +117,14 @@ describe('package-manager', () => {
 			});
 
 			const deps = await getDependencies('pnpm');
+
 			expect(deps).toHaveLength(1);
+
 			const [firstDep] = deps;
 			if (!firstDep) {
 				throw new Error('dependency should exist');
 			}
+
 			expect(firstDep.name).toBe('pkg1');
 		});
 
@@ -141,6 +150,7 @@ describe('package-manager', () => {
 			});
 
 			const deps = await getDependencies('npm');
+
 			expect(deps).toHaveLength(2);
 			expect(deps).toContainEqual({
 				name: 'pkg1',
@@ -165,6 +175,7 @@ describe('package-manager', () => {
 				exitCode: 1,
 			});
 			const deps = await getDependencies('npm');
+
 			expect(deps).toHaveLength(0);
 		});
 
@@ -182,11 +193,14 @@ describe('package-manager', () => {
 			});
 
 			const deps = await getDependencies('pnpm');
+
 			expect(deps).toHaveLength(1);
+
 			const [firstDep] = deps;
 			if (!firstDep) {
 				throw new Error('dependency should exist');
 			}
+
 			expect(firstDep.name).toBe('pkg1');
 		});
 
@@ -204,11 +218,14 @@ describe('package-manager', () => {
 			});
 
 			const deps = await getDependencies('yarn');
+
 			expect(deps).toHaveLength(1);
+
 			const [firstDep] = deps;
 			if (!firstDep) {
 				throw new Error('dependency should exist');
 			}
+
 			expect(firstDep.name).toBe('pkg1');
 		});
 
@@ -227,6 +244,7 @@ describe('package-manager', () => {
 				exitCode: 0,
 			});
 			const deps = await getDependencies('npm');
+
 			expect(deps).toHaveLength(1);
 		});
 
@@ -237,6 +255,7 @@ describe('package-manager', () => {
 				exitCode: 0,
 			});
 			const deps = await getDependencies('npm');
+
 			expect(deps).toHaveLength(0);
 		});
 
@@ -247,6 +266,7 @@ describe('package-manager', () => {
 				exitCode: 0,
 			});
 			const deps = await getDependencies('npm');
+
 			expect(deps).toHaveLength(0);
 		});
 	});
@@ -267,6 +287,7 @@ describe('package-manager', () => {
 			});
 
 			const outdated = await getOutdated('npm');
+
 			expect(exec.runCommand).toHaveBeenCalledWith('npm outdated --min-release-age=0 --json');
 			expect(outdated).toHaveLength(1);
 			expect(outdated[0]).toStrictEqual({
@@ -293,11 +314,14 @@ describe('package-manager', () => {
 			});
 
 			const outdated = await getOutdated('pnpm');
+
 			expect(outdated).toHaveLength(1);
+
 			const [firstOutdated] = outdated;
 			if (!firstOutdated) {
 				throw new Error('outdated package should exist');
 			}
+
 			expect(firstOutdated.name).toBe('pkg1');
 		});
 
@@ -311,6 +335,7 @@ describe('package-manager', () => {
 			});
 
 			const outdated = await getOutdated('yarn');
+
 			expect(outdated).toHaveLength(1);
 			expect(outdated[0]).toStrictEqual({
 				name: 'pkg1',
@@ -329,6 +354,7 @@ describe('package-manager', () => {
 				exitCode: 0,
 			});
 			const outdated = await getOutdated('yarn');
+
 			expect(outdated).toHaveLength(1);
 		});
 
@@ -339,6 +365,7 @@ describe('package-manager', () => {
 				exitCode: 0,
 			});
 			const outdated = await getOutdated('npm');
+
 			expect(outdated).toHaveLength(0);
 		});
 
@@ -349,6 +376,7 @@ describe('package-manager', () => {
 				exitCode: 0,
 			});
 			const outdated = await getOutdated('yarn');
+
 			expect(outdated).toHaveLength(0);
 		});
 
@@ -359,6 +387,7 @@ describe('package-manager', () => {
 				exitCode: 1,
 			});
 			const outdated = await getOutdated('npm');
+
 			expect(outdated).toHaveLength(0);
 		});
 	});
@@ -371,6 +400,7 @@ describe('package-manager', () => {
 				exitCode: 0,
 			});
 			const audit = await getAudit('npm');
+
 			expect(audit.vulnerabilities).toHaveLength(0);
 		});
 
@@ -386,6 +416,7 @@ describe('package-manager', () => {
 			});
 
 			const audit = await getAudit('npm');
+
 			expect(audit.vulnerabilities).toHaveLength(0);
 		});
 
@@ -401,6 +432,7 @@ describe('package-manager', () => {
 			});
 
 			const audit = await getAudit('npm');
+
 			expect(audit.vulnerabilities).toHaveLength(1);
 			expect(audit.vulnerabilities[0]).toStrictEqual({
 				severity: 'high',
@@ -421,11 +453,14 @@ describe('package-manager', () => {
 			});
 
 			const audit = await getAudit('pnpm');
+
 			expect(audit.vulnerabilities).toHaveLength(1);
+
 			const [firstVulnerability] = audit.vulnerabilities;
 			if (!firstVulnerability) {
 				throw new Error('vulnerability should exist');
 			}
+
 			expect(firstVulnerability.title).toBe('Via Title');
 		});
 
@@ -441,11 +476,14 @@ describe('package-manager', () => {
 			});
 
 			const audit = await getAudit('pnpm');
+
 			expect(audit.vulnerabilities).toHaveLength(1);
+
 			const [firstVulnerability] = audit.vulnerabilities;
 			if (!firstVulnerability) {
 				throw new Error('vulnerability should exist');
 			}
+
 			expect(firstVulnerability.title).toBe('String Via');
 		});
 
@@ -462,6 +500,7 @@ describe('package-manager', () => {
 			});
 
 			const audit = await getAudit('yarn');
+
 			expect(audit.vulnerabilities).toHaveLength(1);
 			expect(audit.vulnerabilities[0]).toStrictEqual({
 				severity: 'moderate',
@@ -478,6 +517,7 @@ describe('package-manager', () => {
 				exitCode: 0,
 			});
 			const audit = await getAudit('yarn');
+
 			expect(audit.vulnerabilities).toHaveLength(1);
 		});
 
@@ -489,6 +529,7 @@ describe('package-manager', () => {
 			});
 
 			const audit = await getAudit('npm');
+
 			expect(audit.vulnerabilities).toHaveLength(0);
 		});
 	});
@@ -503,6 +544,7 @@ describe('package-manager', () => {
 			});
 
 			const info = await getPackageInfo('npm', 'express');
+
 			expect(info).toStrictEqual({
 				lastRelease: date,
 				deprecated: false,
@@ -522,6 +564,7 @@ describe('package-manager', () => {
 			});
 
 			const info = await getPackageInfo('npm', 'request');
+
 			expect(info).toStrictEqual({
 				lastRelease: date,
 				latestReleaseDate: date,
@@ -538,6 +581,7 @@ describe('package-manager', () => {
 			});
 
 			const info = await getPackageInfo('npm', 'unknown');
+
 			expect(info).toStrictEqual({
 				lastRelease: null,
 				deprecated: false,
@@ -551,6 +595,7 @@ describe('package-manager', () => {
 				exitCode: 0,
 			});
 			const info = await getPackageInfo('pnpm', 'pkg');
+
 			expect(info.lastRelease).toBe('2023-01-01T00:00:00.000Z');
 		});
 
@@ -561,6 +606,7 @@ describe('package-manager', () => {
 				exitCode: 0,
 			});
 			const info = await getPackageInfo('yarn', 'pkg');
+
 			expect(info.lastRelease).toBe('2023-01-01T00:00:00.000Z');
 		});
 
@@ -580,6 +626,7 @@ describe('package-manager', () => {
 			});
 
 			const info = await getPackageInfo('npm', 'pkg');
+
 			expect(info.latestVersion).toBe(latestVersion);
 			expect(info.latestReleaseDate).toBe(latestDate);
 			expect(info.lastRelease).toBe(latestDate);
@@ -601,6 +648,7 @@ describe('package-manager', () => {
 			});
 
 			const info = await getPackageInfo('yarn', 'pkg');
+
 			expect(info.latestVersion).toBe('1.2.3');
 			expect(info.latestReleaseDate).toBe('2024-03-01T00:00:00.000Z');
 		});
@@ -608,6 +656,7 @@ describe('package-manager', () => {
 		it('should handle error in getPackageInfo', async () => {
 			vi.mocked(exec.runCommand).mockRejectedValue(new Error('Network error'));
 			const info = await getPackageInfo('npm', 'pkg');
+
 			expect(info).toStrictEqual({lastRelease: null, deprecated: false});
 		});
 	});
@@ -616,6 +665,7 @@ describe('package-manager', () => {
 		it('should do nothing if package list is empty', async () => {
 			const spy = vi.spyOn(exec, 'runCommand');
 			await updatePackages('npm', []);
+
 			expect(spy).not.toHaveBeenCalled();
 		});
 
@@ -625,6 +675,7 @@ describe('package-manager', () => {
 				{name: 'pkg1', version: '1.0.0', isDev: false},
 				{name: 'pkg2', version: '2.0.0', isDev: true},
 			]);
+
 			expect(spy).toHaveBeenCalledWith('npm install pkg1@1.0.0 --save');
 			expect(spy).toHaveBeenCalledWith('npm install pkg2@2.0.0 --save-dev');
 		});
@@ -635,6 +686,7 @@ describe('package-manager', () => {
 				{name: 'pkg1', version: '1.0.0', isDev: false},
 				{name: 'pkg2', version: '2.0.0', isDev: true},
 			]);
+
 			expect(spy).toHaveBeenCalledWith('pnpm add pkg1@1.0.0 ');
 			expect(spy).toHaveBeenCalledWith('pnpm add pkg2@2.0.0 -D');
 		});
@@ -645,6 +697,7 @@ describe('package-manager', () => {
 				{name: 'pkg1', version: '1.0.0', isDev: false},
 				{name: 'pkg2', version: '2.0.0', isDev: true},
 			]);
+
 			expect(spy).toHaveBeenCalledWith('yarn add pkg1@1.0.0 ');
 			expect(spy).toHaveBeenCalledWith('yarn add pkg2@2.0.0 --dev');
 		});
@@ -652,6 +705,7 @@ describe('package-manager', () => {
 		it('should update only dev packages', async () => {
 			const spy = vi.spyOn(exec, 'runCommand').mockResolvedValue({stdout: '', stderr: '', exitCode: 0});
 			await updatePackages('npm', [{name: 'pkg1', version: '1.0.0', isDev: true}]);
+
 			expect(spy).toHaveBeenCalledExactlyOnceWith('npm install pkg1@1.0.0 --save-dev');
 		});
 	});

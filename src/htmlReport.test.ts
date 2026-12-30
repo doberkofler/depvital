@@ -72,9 +72,11 @@ describe('writeHtmlReport', () => {
 		};
 
 		const output = await writeHtmlReport(results, stats, 3, reportPath);
+
 		expect(output.filePath).toBe(reportPath);
 
 		const html = await readFile(reportPath, 'utf8');
+
 		expect(html).toContain('https://github.com/org/with-changelog/blob/main/CHANGELOG.md');
 		expect(html).toContain('https://github.com/org/with-github');
 		expect(html).toContain('https://www.npmjs.com/package/with-npm-fallback');

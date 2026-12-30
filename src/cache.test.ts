@@ -38,6 +38,7 @@ describe('Cache', () => {
 	it('should set and get data', () => {
 		const cache = new Cache();
 		cache.set('key', mockResult);
+
 		expect(cache.get('key')).toStrictEqual(mockResult);
 	});
 
@@ -47,6 +48,7 @@ describe('Cache', () => {
 
 		const cache = new Cache();
 		await cache.load();
+
 		expect(cache.get('pkg1')).toStrictEqual(mockResult);
 	});
 
@@ -56,6 +58,7 @@ describe('Cache', () => {
 		await cache.save();
 
 		expect(writeFile).toHaveBeenCalledWith(expect.stringContaining('.tmp'), expect.any(String), expect.any(String));
+
 		const [firstCall] = vi.mocked(writeFile).mock.calls;
 		if (!firstCall) {
 			throw new Error('writeFile should be called');
@@ -64,6 +67,7 @@ describe('Cache', () => {
 		if (typeof content !== 'string') {
 			throw new TypeError('writeFile content should be a string');
 		}
+
 		expect(JSON.parse(content)).toStrictEqual({pkg1: mockResult});
 	});
 
@@ -71,6 +75,7 @@ describe('Cache', () => {
 		const cache = new Cache();
 		cache.set('pkg1', mockResult);
 		cache.clear();
+
 		expect(cache.get('pkg1')).toBeUndefined();
 	});
 
@@ -90,6 +95,7 @@ describe('Cache', () => {
 
 		const cache = new Cache();
 		await cache.load();
+
 		expect(cache.get('pkg1')).toBeUndefined();
 	});
 
@@ -99,6 +105,7 @@ describe('Cache', () => {
 
 		const cache = new Cache();
 		await cache.load();
+
 		expect(cache.get('pkg1')).toBeUndefined();
 	});
 
@@ -108,6 +115,7 @@ describe('Cache', () => {
 		const cache = new Cache();
 		cache.set('pkg1', mockResult);
 		await cache.save();
+
 		expect(writeFile).not.toHaveBeenCalled();
 		expect(rm).toHaveBeenCalledWith(expect.stringContaining('.depvital-cache.json.lock'), {recursive: true, force: true});
 	});
@@ -136,6 +144,7 @@ describe('Cache', () => {
 		if (typeof content !== 'string') {
 			throw new TypeError('writeFile content should be a string');
 		}
+
 		expect(JSON.parse(content)).toStrictEqual({existing: mockResult, pkg1: mockResult});
 	});
 
@@ -150,6 +159,7 @@ describe('Cache', () => {
 	it('should handle set with invalid data', () => {
 		const cache = new Cache();
 		cache.set('key', {invalid: 'data'});
+
 		expect(cache.get('key')).toBeUndefined();
 	});
 
@@ -157,6 +167,7 @@ describe('Cache', () => {
 		vi.mocked(existsSync).mockReturnValue(false);
 		const cache = new Cache();
 		await cache.load();
+
 		expect(cache.get('pkg1')).toBeUndefined();
 	});
 });

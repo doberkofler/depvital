@@ -12,7 +12,7 @@ export default defineConfig({
 		},
 		outDir: 'dist',
 		emptyOutDir: true,
-		target: 'node22',
+		target: 'node26',
 	},
 	test: {
 		coverage: {

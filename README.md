@@ -35,6 +35,8 @@ npx depvital
 
 ## Installation
 
+Requires Node.js 26 or newer.
+
 ```bash
 npm install -g depvital
 # or
